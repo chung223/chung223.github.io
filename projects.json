@@ -273,6 +273,7 @@
     "stopsy": { "aggregateOnly": true },
     "jii": { "aggregateOnly": true },
     "aircontrol": { "aggregateOnly": true },
-    "BLESpike": { "aggregateOnly": true }
+    "BLESpike": { "aggregateOnly": true },
+    "piki": { "hide": true }
   }
 }
