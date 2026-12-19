@@ -34,7 +34,7 @@ jobs:
     runs-on: ubuntu-latest
     environment:
       name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+      url: ${{ steps.deployment.outputs.page_url || steps.deployment_retry.outputs.page_url }}
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -101,8 +101,20 @@ jobs:
         if: steps.diff.outputs.skip != 'true'
         with:
           path: _site
+      # GitHub 偶爾還沒登記好剛上傳的那包，馬上部署會說找不到（No artifacts named "github-pages"）。
+      # 先等幾秒；還是失敗就再等一下重試一次。
+      - name: Wait for the artifact to be registered
+        if: steps.diff.outputs.skip != 'true'
+        run: sleep 10
       - id: deployment
         if: steps.diff.outputs.skip != 'true'
+        continue-on-error: true
+        uses: actions/deploy-pages@v5
+      - name: Wait before retrying the deploy
+        if: steps.diff.outputs.skip != 'true' && steps.deployment.outcome == 'failure'
+        run: sleep 30
+      - id: deployment_retry
+        if: steps.diff.outputs.skip != 'true' && steps.deployment.outcome == 'failure'
         uses: actions/deploy-pages@v5
 
       # ── 以下是保險：讓「默默壞掉」變成「會收到通知」 ──
